@@ -8,7 +8,7 @@ Windows 版 Juno: New Origins / SimpleRockets 2 的栈预留调整工具。适�
 
 ## 如何使用
 
-1. 完全退出游戏，打开工具。核对识别出的游戏路径，或点“浏览”选择安装目录中的 `SimpleRockets2.exe`。
+1. 完全退出游戏，打开工具。在窗口下半部核对完整游戏路径，点击路径可单独查看，或点“浏览”选择安装目录中的 `SimpleRockets2.exe`。
 2. 左边显示当前预留，右边显示目标值。若当前值低于 16 MiB，可以从 16 MiB 开始。已经调过的用户可按需要逐档增加。选择数值本身不会写入文件。
 3. 点击“备份并应用”，看到验证通过后重新启动游戏，再试一次之前导致崩溃的操作。
 
@@ -29,6 +29,7 @@ Steam 更新或验证文件可能会重置预留。如果工具报告备份不�
 Stack Expansion adjusts the stack reserve for compatible Windows x64 builds of Juno. It may help when loading or unloading complex designs repeatedly triggers a stack overflow. It cannot resolve every crash or guarantee a particular part count.
 
 1. Exit Juno and [download the utility](https://github.com/ElonMoosk/Juno-Stack-Expansion/releases/latest/download/JunoStackPatch.exe). Check the detected Steam path or browse to `SimpleRockets2.exe`.
+   Click the path to view it in full in a separate window.
 2. Compare the current and target reserve. Start with 16 MiB if the current value is lower. Increase gradually if needed, up to 2048 MiB.
 3. Choose **Back up & apply**, wait for verification and restart Juno. To undo, exit the game and choose **Restore**.
 

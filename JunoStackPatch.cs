@@ -81,8 +81,13 @@ class JunoStackPatch {
     }
     static readonly int[] Sizes={16,32,64,128,256,512,1024,2048};
     class Window : Form {
+        public readonly float factor;
+        public Rectangle Box(int x,int y,int w,int h){
+            return Rectangle.Round(new RectangleF(x*factor,y*factor,w*factor,h*factor));
+        }
         public Window(){
-            ClientSize=new Size(680,474);
+            using(var g=Graphics.FromHwnd(IntPtr.Zero)) factor=Math.Min(1f,Math.Min(.94f*g.DpiX/96f,(Screen.PrimaryScreen.WorkingArea.Height-58)/680f));
+            ClientSize=Box(0,0,680,680).Size;
             Text="栈扩容 · Stack Expansion";
             StartPosition=FormStartPosition.CenterScreen;
             FormBorderStyle=FormBorderStyle.FixedSingle;
@@ -91,33 +96,36 @@ class JunoStackPatch {
         }
         protected override void OnPaintBackground(PaintEventArgs e){
             var g=e.Graphics;
-            Glass.Background(g,ClientRectangle);
-            Glass.Plate(g,new Rectangle(26,103,628,123),24,false);
-            Glass.Plate(g,new Rectangle(26,243,628,55),28,true);
-            Glass.Plate(g,new Rectangle(26,315,628,75),22,false);
-            using(var pen=new Pen(Color.FromArgb(230,232,237)))g.DrawLine(pen,340,125,340,204);
+            var saved=g.Save();
+            g.ScaleTransform(factor,factor);
+            Glass.Background(g,new Rectangle(0,0,681,681));
+            Glass.Plate(g,new Rectangle(26,109,628,144),24,false);
+            Glass.Plate(g,new Rectangle(26,313,628,61),28,true);
+            Glass.Plate(g,new Rectangle(26,398,628,177),22,false);
+            using(var pen=new Pen(Color.FromArgb(230,232,237)))g.DrawLine(pen,340,134,340,228);
             using(var mint=new SolidBrush(Color.FromArgb(219,244,234)))
             using(var shape=Glass.Shape(new Rectangle(523,48,128,33),16))g.FillPath(mint,shape);
+            g.Restore(saved);
         }
     }
     static Form CreateWindow() {
         var win=new Window();
         Func<string,int,int,int,int,float,bool,Color,Label> label=(s,x,y,w,h,pt,b,c)=>{
-            var a=new Label{Text=s,Bounds=new Rectangle(x,y,w,h),BackColor=Color.Transparent,ForeColor=c,Font=new Font("Microsoft YaHei UI",pt,b?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel),TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true,UseMnemonic=false};
+            var a=new Label{Text=s,Bounds=win.Box(x,y,w,h),BackColor=Color.Transparent,ForeColor=c,Font=new Font("Microsoft YaHei UI",pt*win.factor,b?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel),TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true,UseMnemonic=false};
             win.Controls.Add(a);return a;
         };
         Func<string,int,int,int,int,bool,GlassButton> button=(s,x,y,w,h,b)=>{
-            var a=new GlassButton{Text=s,Bounds=new Rectangle(x,y,w,h),Active=b,Font=new Font("Microsoft YaHei UI",15,FontStyle.Bold,GraphicsUnit.Pixel)};
+            var a=new GlassButton{Text=s,Bounds=win.Box(x,y,w,h),Active=b,Font=new Font("Microsoft YaHei UI",14*win.factor,FontStyle.Bold,GraphicsUnit.Pixel)};
             win.Controls.Add(a);return a;
         };
         label("J U N O    /    N E W   O R I G I N S",32,15,450,21,12,true,Glass.Quiet);
-        label("栈扩容",29,38,155,52,38,true,Glass.Ink);
-        label("Stack Expansion",164,41,338,50,32,true,Glass.Ink);
-        label("●   x64  ·  1.1",538,49,112,31,14,true,Glass.Jade);
-        label("当前预留  Current",50,119,264,25,15,true,Glass.Quiet);
-        label("目标预留  Target",368,119,253,25,15,true,Glass.Quiet);
-        var current=label("—",46,142,273,67,44,true,Glass.Ink);
-        var target=label("",364,142,279,67,44,true,Glass.Ink);
+        label("栈扩容",29,38,137,52,32,true,Glass.Ink);
+        label("Stack Expansion",167,41,338,50,28,true,Glass.Ink);
+        label("●  x64 · 1.1.1",533,49,116,31,13,true,Glass.Jade);
+        label("当前预留  Current",50,131,264,25,15,true,Glass.Quiet);
+        label("目标预留  Target",368,131,253,25,15,true,Glass.Quiet);
+        var current=label("—",46,160,273,67,40,true,Glass.Ink);
+        var target=label("",364,160,279,67,40,true,Glass.Ink);
         int selected=16;
         var options=new GlassButton[Sizes.Length];
         Action<int> select=n=>{
@@ -125,19 +133,27 @@ class JunoStackPatch {
             for(int j=0;j<Sizes.Length;j++)options[j].Active=n==Sizes[j];
         };
         for(int j=0;j<Sizes.Length;j++){
-            int n=Sizes[j];var tab=button(n.ToString(),34+j*77,251,74,39,false);
+            int n=Sizes[j];var tab=button(n.ToString(),34+j*77,321,74,45,false);
             options[j]=tab;tab.AccessibleName=n+" MiB";tab.Click+=delegate{select(n);};
         }
         select(16);
-        var file=label("选择游戏程序  ·  SimpleRockets2.exe",47,321,450,32,14,true,Glass.Ink);
-        var status=label("请先退出游戏  /  Exit Juno before applying",47,352,457,27,13,false,Glass.Quiet);
-        var browse=button("浏览  Browse",504,330,135,46,false);
-        var restore=button("还原备份  Restore",26,406,236,49,false);
-        var apply=button("备份并应用  Back up & apply".Replace("&","&&"),277,406,377,49,true);
+        label("栈预留大小  /  Stack size (MiB)",35,270,560,31,16,true,Glass.Quiet);
+        label("游戏程序  /  Game executable",49,415,427,35,16,true,Glass.Quiet);
+        var file=label("选择游戏程序  ·  SimpleRockets2.exe",49,459,582,64,15,true,Glass.Ink);
+        file.AutoEllipsis=false;
+        file.TextAlign=ContentAlignment.TopLeft;
+        var tip=new ToolTip{AutoPopDelay=20000};
+        win.Disposed+=delegate{tip.Dispose();};
+        file.Cursor=Cursors.Hand;
+        file.Click+=delegate{MessageBox.Show(win,file.Text,win.Text);};
+        var status=label("请先退出游戏  /  Exit Juno before applying",49,532,585,29,14,false,Glass.Quiet);
+        var browse=button("浏览  Browse",494,413,140,41,false);
+        var restore=button("还原备份  Restore",26,602,236,53,false);
+        var apply=button("备份并应用  Back up & apply".Replace("&","&&"),277,602,377,53,true);
         byte[] data=null;string path="";
         restore.Enabled=apply.Enabled=false;
         Action<string> show=f=>{
-            path=f;file.Text=Path.GetFullPath(f);apply.Enabled=restore.Enabled=false;current.Text="—";
+            path=f;file.Text=Path.GetFullPath(f);tip.SetToolTip(file,file.Text);apply.Enabled=restore.Enabled=false;current.Text="—";
             try{
                 if(!Game(f))throw new Exception("请选择游戏目录中的 SimpleRockets2.exe");
                 data=File.ReadAllBytes(f);
@@ -156,7 +172,10 @@ class JunoStackPatch {
         try{string found=Find();if(found!="")show(found);}catch(Exception e){status.Text=e.Message;}
         return win;
     }
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool SetProcessDPIAware();
     [STAThread] static void Main() {
+        SetProcessDPIAware();
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(CreateWindow());

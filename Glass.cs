@@ -48,13 +48,23 @@ internal sealed class GlassButton : Button {
     public bool Active {get{return chosen;}set{chosen=value;Invalidate();}}
     public GlassButton() {
         FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;
-        SetStyle(ControlStyles.UserPaint|ControlStyles.SupportsTransparentBackColor|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);
-        BackColor=Color.Transparent; Cursor=Cursors.Hand;
+        SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);
+        BackColor=Glass.Air; Cursor=Cursors.Hand;
     }
     protected override void OnMouseEnter(EventArgs e){hot=true;Invalidate();base.OnMouseEnter(e);}
     protected override void OnMouseLeave(EventArgs e){down=hot=false;Invalidate();base.OnMouseLeave(e);}
     protected override void OnMouseDown(MouseEventArgs e){down=true;Invalidate();base.OnMouseDown(e);}
     protected override void OnMouseUp(MouseEventArgs e){down=false;Invalidate();base.OnMouseUp(e);}
+    // Clear the entire button, including corners and deselected segments.
+    protected override void OnPaintBackground(PaintEventArgs e) {
+        var g=e.Graphics;
+        g.Clear(Glass.Air);
+        if(Parent==null)return;
+        var state=g.Save();
+        g.TranslateTransform(-Left,-Top);
+        using(var args=new PaintEventArgs(g,Bounds))InvokePaintBackground(Parent,args);
+        g.Restore(state);
+    }
     protected override void OnPaint(PaintEventArgs e) {
         var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
         var b=new Rectangle(1,1,Width-3,Height-3);
@@ -65,8 +75,8 @@ internal sealed class GlassButton : Button {
         if(down)top=bottom;
         using(var path=Glass.Shape(b,b.Height/2))
         using(var brush=new LinearGradientBrush(b,top,bottom,90f))
-        using(var outline=new Pen(Focused?Glass.Jade:(black?Glass.Ink:Color.FromArgb(224,227,231)),Focused?2f:1f)){
-            if(Active||hot||Focused||Height>40){g.FillPath(brush,path);g.DrawPath(outline,path);}
+        using(var outline=new Pen(Focused&&ShowFocusCues?Glass.Jade:(black?Glass.Ink:Color.FromArgb(224,227,231)),Focused&&ShowFocusCues?2f:1f)){
+            if(Active||hot||(Focused&&ShowFocusCues)||AccessibleName==null){g.FillPath(brush,path);g.DrawPath(outline,path);}
         }
         TextRenderer.DrawText(g,Text,Font,b,!Enabled?Color.FromArgb(134,135,142):(black?Color.White:Glass.Ink), TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding|TextFormatFlags.EndEllipsis);
     }
