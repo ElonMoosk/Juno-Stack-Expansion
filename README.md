@@ -4,12 +4,12 @@ Windows 版 Juno: New Origins / SimpleRockets 2 的栈预留调整工具。适�
 
 [下载 JunoStackPatch.exe](https://github.com/ElonMoosk/Juno-Stack-Expansion/releases/latest/download/JunoStackPatch.exe) · [发布记录与校验值](https://github.com/ElonMoosk/Juno-Stack-Expansion/releases/latest)
 
-<img src="cover.png" alt="栈扩容 · Stack Expansion" width="420">
+<img src="cover.png" alt="栈扩容 · Stack Expansion" width="100%">
 
 ## 如何使用
 
-1. 完全退出游戏，打开工具。在窗口下半部核对完整游戏路径，点击路径可单独查看，或点“浏览”选择安装目录中的 `SimpleRockets2.exe`。
-2. 左边显示当前预留，右边显示目标值。若当前值低于 16 MiB，可以从 16 MiB 开始。已经调过的用户可按需要逐档增加。选择数值本身不会写入文件。
+1. 完全退出游戏，打开工具。在窗口下半部核对游戏路径，点击路径可单独查看，或点“浏览”选择安装目录中的 `SimpleRockets2.exe`。
+2. 左边显示当前预留，右边显示目标值。若当前值低于 16 MiB，可以从 16 MiB 开始。已经调过的用户可按需要逐档增加。选择数值本身不会写入文件。当前值与目标相同时，“备份并应用”按钮会变灰。
 3. 点击“备份并应用”，看到验证通过后重新启动游戏，再试一次之前导致崩溃的操作。
 
 ![当前值与目标值](preview.png)
@@ -30,7 +30,7 @@ Stack Expansion adjusts the stack reserve for compatible Windows x64 builds of J
 
 1. Exit Juno and [download the utility](https://github.com/ElonMoosk/Juno-Stack-Expansion/releases/latest/download/JunoStackPatch.exe). Check the detected Steam path or browse to `SimpleRockets2.exe`.
    Click the path to view it in full in a separate window.
-2. Compare the current and target reserve. Start with 16 MiB if the current value is lower. Increase gradually if needed, up to 2048 MiB.
+2. Compare the current and target reserve. Start with 16 MiB if the current value is lower. Increase gradually if needed, up to 2048 MiB. The apply button stays disabled when both values match.
 3. Choose **Back up & apply**, wait for verification and restart Juno. To undo, exit the game and choose **Restore**.
 
 The first backup preserves any pre-existing changes. After a Steam update, verify game files and move a mismatched backup out of the game directory before applying again. Never overwrite a newer game build with an older executable. The tool requires write access and rejects unsupported binaries, including those with an embedded signature or a nonzero PE checksum.

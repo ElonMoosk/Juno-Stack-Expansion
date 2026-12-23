@@ -44,16 +44,21 @@ internal static class Glass {
 }
 internal sealed class GlassButton : Button {
     bool hot, down;
+    public bool IsOption;
+    protected override void OnMouseCaptureChanged(EventArgs e){down=false;Invalidate();base.OnMouseCaptureChanged(e);}
+    protected override void OnEnabledChanged(EventArgs e){down=hot=false;Invalidate();base.OnEnabledChanged(e);}
+    protected override void OnLostFocus(EventArgs e){down=false;Invalidate();base.OnLostFocus(e);}
     bool chosen;
-    public bool Active {get{return chosen;}set{chosen=value;Invalidate();}}
+    public bool Active {get{return chosen;}set{if(chosen==value)return;chosen=value;Invalidate();}}
     public GlassButton() {
         FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;
         SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);
+        SetStyle(ControlStyles.Opaque,false);
         BackColor=Glass.Air; Cursor=Cursors.Hand;
     }
     protected override void OnMouseEnter(EventArgs e){hot=true;Invalidate();base.OnMouseEnter(e);}
     protected override void OnMouseLeave(EventArgs e){down=hot=false;Invalidate();base.OnMouseLeave(e);}
-    protected override void OnMouseDown(MouseEventArgs e){down=true;Invalidate();base.OnMouseDown(e);}
+    protected override void OnMouseDown(MouseEventArgs e){down=e.Button==MouseButtons.Left;Invalidate();base.OnMouseDown(e);}
     protected override void OnMouseUp(MouseEventArgs e){down=false;Invalidate();base.OnMouseUp(e);}
     // Clear the entire button, including corners and deselected segments.
     protected override void OnPaintBackground(PaintEventArgs e) {
@@ -66,6 +71,7 @@ internal sealed class GlassButton : Button {
         g.Restore(state);
     }
     protected override void OnPaint(PaintEventArgs e) {
+
         var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
         var b=new Rectangle(1,1,Width-3,Height-3);
         bool black=Active&&Enabled;
@@ -76,7 +82,7 @@ internal sealed class GlassButton : Button {
         using(var path=Glass.Shape(b,b.Height/2))
         using(var brush=new LinearGradientBrush(b,top,bottom,90f))
         using(var outline=new Pen(Focused&&ShowFocusCues?Glass.Jade:(black?Glass.Ink:Color.FromArgb(224,227,231)),Focused&&ShowFocusCues?2f:1f)){
-            if(Active||hot||(Focused&&ShowFocusCues)||AccessibleName==null){g.FillPath(brush,path);g.DrawPath(outline,path);}
+            if(Active||(hot&&Enabled)||(Focused&&ShowFocusCues)||!IsOption){g.FillPath(brush,path);g.DrawPath(outline,path);}
         }
         TextRenderer.DrawText(g,Text,Font,b,!Enabled?Color.FromArgb(134,135,142):(black?Color.White:Glass.Ink), TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding|TextFormatFlags.EndEllipsis);
     }
